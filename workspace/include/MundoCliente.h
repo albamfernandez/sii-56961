@@ -1,7 +1,3 @@
-// Mundo.h: interface for the CMundo class.
-//
-//////////////////////////////////////////////////////////////////////
-
 // MundoCliente.h: interface for the CMundo class (cliente).
 #pragma once
 #include <vector>
@@ -9,6 +5,7 @@
 #include "Esfera.h"
 #include "Raqueta.h"
 #include "DatosMemCompartida.h"
+#include "Socket.h"
 
 class CMundo  
 {
@@ -32,8 +29,7 @@ public:
 	int puntos1;
 	int puntos2;
 
-	int fd_coord;
-	int fd_teclas;
+	Socket s_comunicacion;
 	DatosMemCompartida* pdatos;
 	int accion_anterior;
 };

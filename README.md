@@ -5,9 +5,11 @@ Práctica 1: Juego de Tenis
 
 Práctica 2: programa logger que recibe del juego los puntos de cada jugador mediante una tubería con nombre (FIFO). La partida termina cuando un jugador alcanza 3 puntos.
 
-Práctica 3: programa bot que controla la raqueta del jugador 1 comunicándose con el juego mediante un fichero proyectado en memoria.
+Práctica 3: bot que controla la raqueta del jugador 1 comunicándose con el juego mediante un fichero proyectado en memoria.
  
 Práctica 4: el juego se divide en servidor y cliente comunicados por dos tuberías con nombre. El servidor recibe las teclas del cliente en un hilo independiente.
+
+Práctica 5: se añade comunicación entre servidor y cliente mediante sockets TCP, además el cliente envía su nombre al conectarse.
 
 ![UPM](https://img.shields.io/badge/UPM-ETSIDI-red)
 ![Curso](https://img.shields.io/badge/Curso-2026--2027-blue)

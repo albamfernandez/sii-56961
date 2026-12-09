@@ -26,9 +26,8 @@ CMundo::CMundo()
 CMundo::~CMundo()
 {
 	close(fd_logger);
-	close(fd_coord);
-	unlink("/tmp/FIFO_COORD");
-	close(fd_teclas);
+	s_comunicacion.Close();
+	s_conexion.Close();
 }
 
 void CMundo::InitGL()
@@ -159,14 +158,14 @@ void CMundo::OnTimer(int value)
 		write(fd_logger, msg, strlen(msg));
 	}
 
-	// Enviar el estado del juego al cliente
+	// Enviar el estado del juego al cliente por el socket
 	char cad[200];
 	sprintf(cad, "%f %f %f %f %f %f %f %f %f %f %d %d",
 		esfera.centro.x, esfera.centro.y,
 		jugador1.x1, jugador1.y1, jugador1.x2, jugador1.y2,
 		jugador2.x1, jugador2.y1, jugador2.x2, jugador2.y2,
 		puntos1, puntos2);
-	write(fd_coord, cad, sizeof(cad));
+	s_comunicacion.Send(cad, sizeof(cad));
 
 	if (puntos1 == 3 || puntos2 == 3)
 		exit(0);
@@ -174,7 +173,7 @@ void CMundo::OnTimer(int value)
 
 void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
 {
-
+	// El servidor no lee el teclado: las teclas llegan del cliente por el socket
 }
 
 void* hilo_comandos(void* d)
@@ -190,9 +189,9 @@ void CMundo::RecibeComandosJugador()
 	{
 		usleep(10);
 		char cad[100];
-		int n = read(fd_teclas, cad, sizeof(cad));
+		int n = s_comunicacion.Receive(cad, sizeof(cad));
 		if (n <= 0)
-			break;  // el cliente ha cerrado la tuberia
+			break;  // el cliente ha cerrado la conexion
 		for (int i = 0; i < n; i++)
 		{
 			unsigned char key;
@@ -241,17 +240,16 @@ void CMundo::Init()
 	if (fd_logger < 0)
 		perror("No puede abrirse el FIFO");
 
-	// Tuberia de coordenadas servidor -> cliente
-	unlink("/tmp/FIFO_COORD");
-	if (mkfifo("/tmp/FIFO_COORD", 0666) < 0)
-		perror("No puede crearse la FIFO de coordenadas");
-	fd_coord = open("/tmp/FIFO_COORD", O_WRONLY);
-	if (fd_coord < 0)
-		perror("No puede abrirse la FIFO de coordenadas");
+	// Socket de conexion: espera a que se conecte el cliente
+	char ip[] = "127.0.0.1";
+	if (s_conexion.InitServer(ip, 12000) < 0)
+		exit(1);
+	s_comunicacion = s_conexion.Accept();
 
-	// Tuberia de teclas cliente -> servidor (la crea el cliente)
-	while ((fd_teclas = open("/tmp/FIFO_TECLAS", O_RDONLY)) < 0)
-		usleep(100000);
+	// Recibir el nombre del cliente
+	char nombre[100];
+	s_comunicacion.Receive(nombre, sizeof(nombre));
+	printf("Se ha conectado el cliente: %s\n", nombre);
 
 	pthread_create(&thid1, NULL, hilo_comandos, this);
 }
